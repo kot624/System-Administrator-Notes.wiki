@@ -56,11 +56,11 @@
 Еще одна весьма полезная утилита если у вас реальный адрес, по опыту его брутфорсить начинают примерно через час после включения так что не пренебрегаем
 вопросами безопасности и ставим пакет fail2ban:
 
-apt install fail2ban
+> apt install fail2ban
 
-systemctl enable fail2ban
+> systemctl enable fail2ban
 
-systemctl start fail2ban
+> systemctl start fail2ban
 
 В программе два конфигурационных файла: **/etc/fail2ban/fail2ban.conf** и **/etc/fail2ban/jail.conf**. Ограничения для бана указываются во втором файле.
 Джейл для SSH включён по умолчанию с дефолтными настройками (5 попыток, интервал 10 минут, бан на 10 минут).
