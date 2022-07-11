@@ -152,10 +152,13 @@ FTP (21 порт)
 Status: active
 
      To                         Action      From
-     --                         ------      ----
+
 [ 1] 22                         ALLOW IN    Anywhere
+
 [ 2] 80                         ALLOW IN    Anywhere
+
 [ 3] 22 (v6)                    ALLOW IN    Anywhere (v6)
+
 [ 4] 80 (v6)                    ALLOW IN    Anywhere (v6)
 
 После этого выполните команду ufw delete и укажите номер правила, которое следует удалить:
@@ -170,7 +173,7 @@ Status: active
 
 > ufw delete allow 80
 
-> Отключение UFW
+# Отключение UFW
 
 Отключить UFW можно при помощи команды:
 
