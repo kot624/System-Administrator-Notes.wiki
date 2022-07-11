@@ -4,72 +4,72 @@
 
 Для работы с IPsec мы будем использовать пакет strongSwan, установим его:
 
-**apt install strongswan**
+> apt install strongswan
 
 Затем откроем файл настроек **/etc/ipsec.conf** и добавим в его конец следующие две секции:
 
-conn rw-base
-    fragmentation=yes
-    dpdaction=clear 
-    dpdtimeout=90s
-    dpddelay=30s
+> conn rw-base
+> fragmentation=yes
+> dpdaction=clear 
+> dpdtimeout=90s
+> dpddelay=30s
 
-conn l2tp-vpn
-    also=rw-base
-    ike=aes128-sha256-modp3072
-    esp=aes128-sha256-modp3072
-    leftsubnet=%dynamic[/1701]
-    rightsubnet=%dynamic
-    mark=%unique
-    leftauth=psk
-    rightauth=psk
-    type=transport
-    auto=add
+> conn l2tp-vpn
+> also=rw-base
+> ike=aes128-sha256-modp3072
+> esp=aes128-sha256-modp3072
+> leftsubnet=%dynamic[/1701]
+> rightsubnet=%dynamic
+> mark=%unique
+> leftauth=psk
+> rightauth=psk
+> type=transport
+> auto=add
 
 Первая секция задает общие параметры: включает фрагментацию IKE и настраивает протокол обнаружения мертвых узлов (Dead Peer Detection, DPD), отвечающий за обнаружение неактивных клиентов. Вторая относится уже к L2TP-соединениям, указывая использовать транспортный режим IPsec, аутентификацию по общему ключу и задает используемые шифры. Приведенные значения являются рекомендуемыми и взяты из официальной документации strongSwan.
 
 Общий ключ следует указать в файле **/etc/ipsec.secrets**, добавив в него следующую строку:
 
-**%any %any : PSK "mySharedKey"**
+> %any %any : PSK "mySharedKey"
 
 Где mySharedKey - общий ключ, так как от него зависит безопасность вашей VPN-сети мы рекомендуем использовать в качестве ключа случайно сгенерированную строку из букв, цифр и спецсимволов. Для этого можно воспользоваться командой:
 
-**openssl rand -base64 18**
+> openssl rand -base64 18
 
 Результатом ее выполнения станет случайная строка длинной в 18 символов.
 После внесения указанных настроек перезапустим службу:
 
-**systemctl restart strongswan**
+> systemctl restart strongswan
 
 В Ubuntu имя службы несколько иное - strongswan-starter, поэтому команда будет иметь вид:
 
-**systemctl restart strongswan-starter**
+> systemctl restart strongswan-starter
 
 # Настраиваем L2TP
 
 Для реализации функций L2TP-сервера предназначен пакет xl2tpd, для его установки выполните:
 
-**apt install xl2tpd**
+> apt install xl2tpd
 
 Затем откройте файл настроек **/etc/xl2tpd/xl2tpd.conf**, раскомментируйте и приведите к следующему виду опции:
 
-[global]
-port = 1701
-auth file = /etc/ppp/chap-secrets
-access control = no
-ipsec saref = yes
-force userspace = yes
+> [global]
+> port = 1701
+> auth file = /etc/ppp/chap-secrets
+> access control = no
+> ipsec saref = yes
+> force userspace = yes
 
-[lns default]
-exclusive = no
-ip range = 10.2.2.100-10.2.2.199
-hidden bit = no
-local ip = 10.2.2.1
-length bit = yes
-require authentication = yes
-name = l2tp-vpn
-pppoptfile = /etc/ppp/options.xl2tpd
-flow bit = yes
+> [lns default]
+> exclusive = no
+> ip range = 10.2.2.100-10.2.2.199
+> hidden bit = no
+> local ip = 10.2.2.1
+> length bit = yes
+> require authentication = yes
+> name = l2tp-vpn
+> pppoptfile = /etc/ppp/options.xl2tpd
+> flow bit = yes
 
 Большая часть опций относится к настройке протокола L2TP и требует понимания его работы, поэтому мы на них останавливаться не будем. Разберем те опции, которые имеют существенное значение. Параметр auth file указывает на файл с данными для аутентификации, а pppoptfile - набор опций для PPP-соединения, которое используется внутри L2TP-туннеля, name - имя сервера, которое будет использоваться для поиска аутентификационных данных в файле chap-secrets.
 
@@ -77,53 +77,53 @@ flow bit = yes
 
 Для настройки PPP перейдем в **/etc/ppp** и скопируем стандартный файл настроек:
 
-cd /etc/ppp
-cp options options.xl2tpd
+> cd /etc/ppp
+> cp options options.xl2tpd
 
 Затем открываем файл **/etc/ppp/options.xl2tpd** на редактирование и приводим к следующему виду. Опции перечислены в порядке их следования, нужно раскомментировать их и указать нужное значение, если опция отсутствует, то ее следует добавить в конце файла.
 
-asyncmap 0
-auth
-crtscts
-lock
-hide-password
-modem
-mtu 1460
-lcp-echo-interval 30
-lcp-echo-failure 4
-noipx
-refuse-pap
-refuse-chap
-refuse-mschap
-require-mschap-v2
-multilink
-mppe-stateful
+> asyncmap 0
+> auth
+> crtscts
+> lock
+> hide-password
+> modem
+> mtu 1460
+> lcp-echo-interval 30
+> lcp-echo-failure 4
+> noipx
+> refuse-pap
+> refuse-chap
+> refuse-mschap
+> require-mschap-v2
+> multilink
+> mppe-stateful
 
 Если вы будете использовать ProxyARP то дополнительно раскомментируйте опцию:
 
-**proxyarp**
+> proxyarp
 
 Также для Windows-клиентов можно передать настройку DNS-серверов, для этого добавьте опции:
 
-**ms-dns 192.168.1.1**
-**ms-dns 192.168.1.2**
+> ms-dns 192.168.1.1
+> ms-dns 192.168.1.2
 
 Это позволит настроить первичный и альтернативный DNS-сервера в системе.
 
 Сохраним все внесенные изменения и перезапустим службу L2TP-сервера:
 
-**systemctl restart xl2tpd**
+> systemctl restart xl2tpd
 
 Строку со следующим сообщением можно проигнорировать, на работу VPN-сервера она не влияет:
 
-xl2tpd[843]: setsockopt recvref[30]: Protocol not available
+> xl2tpd[843]: setsockopt recvref[30]: Protocol not available
 
 Заключительным этапом настройки будет создание учетных записей для удаленных клиентов, для этого откроем файл /etc/ppp/chap-secrets и внесем следующую строку:
 
-**ivanov   l2tp-vpn   Pa$$word_1   ***
+> ivanov   l2tp-vpn   Pa$$word_1 *
 
 Первым указываем логин, затем имя службы, оно должно совпадать с тем, которое мы указали в опции name в xl2tpd.conf, после него идет пароль и IP-адрес клиента, символ * обозначает что можно присвоить любой адрес из выбранного диапазона. Если же требуется выдать клиенту постоянный адрес, то его следует указать явно, и он не должен входить в динамический диапазон указанный в ip range, например:
 
-**petrov   l2tp-vpn   Pa$$word_1   10.2.2.99**
+> petrov   l2tp-vpn   Pa$$word_1   10.2.2.99
 
 Для доступа к L2TP-серверу следует разрешить в брандмауэре входящие подключения к портам 500 UDP, 1701 UDP и 4500 UDP.
