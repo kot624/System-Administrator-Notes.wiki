@@ -75,6 +75,16 @@
 
 > maxretry = 5
 
-Кроме SSH, Fail2Ban может защищать и другие сервисы на веб-сервере nginx или Apache
+Кроме SSH, Fail2Ban может защищать и другие сервисы на веб-сервере nginx или Apache.
+Далее я ставлю git и mc тек как опостоянно пользуюсь
+
+> apt install git mc
+
+Ну и немножко украшательства в терминале для наглядности
+
+> bash -c "$(wget https://raw.githubusercontent.com/ohmybash/oh-my-bash/master/tools/install.sh -O -)"
+
+
+
 
 
