@@ -23,7 +23,7 @@
 
 > apt update
 
-> apt -y install docker-ce docker-ce-cli containerd.io
+> apt -y install docker-ce docker-ce-cli containerd.io docker-compose-plugin
 
 После успешной установки докера проверьте его версию и статус службы, запустив,
 
