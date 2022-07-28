@@ -57,7 +57,12 @@ Portainer - графическая панель для управления dock
 
 Запустите контейнер c Portainer:
 
-> docker run -d -p 9000:9000 -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer
+>docker run -d -p 8000:8000 -p 9443:9443 --name portainer \
+>    --restart=always \
+>    -v /var/run/docker.sock:/var/run/docker.sock \
+>    -v portainer_data:/data \
+>    portainer/portainer-ce:2.9.3
+
 
 После запуска перейдите в браузере по адресу ip-сервера:9000, интерфейс предложит установить пароль администратора.
 Далее выбираете расположение Docker на локальном сервере (Local) или на удаленном.
